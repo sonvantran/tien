@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quản lý tiền mừng cưới</title>
+<style>
+  :root {
+    --bg: #fdf6f0; --card: #ffffff; --ink: #3b2a2a; --muted: #8a7a7a;
+    --accent: #c0392b; --accent-soft: #fbe9e7; --ok: #2e7d32; --line: #eadfd8;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+         background: var(--bg); color: var(--ink); }
+  header { padding: 18px 20px 6px; max-width: 1100px; margin: 0 auto; }
+  h1 { margin: 0; font-size: 22px; }
+  .sub { color: var(--muted); font-size: 13px; margin-top: 2px; }
+  main { max-width: 1100px; margin: 0 auto; padding: 10px 20px 60px; }
+
+  #banner { display: none; background: #fdecea; color: #b71c1c; border: 1px solid #f5c6c2;
+            padding: 10px 14px; border-radius: 8px; margin: 10px 0; font-size: 14px; }
+  #loading { display: none; color: var(--muted); font-size: 14px; margin: 8px 0; }
+
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin: 12px 0; }
+  .stat { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; }
+  .stat .lbl { font-size: 12px; color: var(--muted); }
+  .stat .val { font-size: 18px; font-weight: 700; margin-top: 2px; }
+
+  .tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; }
+  .tab { white-space: nowrap; border: 1px solid var(--line); background: var(--card); color: var(--ink);
+         padding: 8px 12px; border-radius: 999px; cursor: pointer; font-size: 14px; }
+  .tab small { color: var(--muted); margin-left: 4px; }
+  .tab.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .tab.active small { color: #ffe3df; }
+
+  .toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; align-items: center; }
+  .toolbar input[type=search], .toolbar select { padding: 9px 12px; border: 1px solid var(--line); border-radius: 8px;
+         font-size: 14px; background: #fff; }
+  .toolbar input[type=search] { flex: 1; min-width: 160px; }
+
+  button { font: inherit; cursor: pointer; }
+  button:disabled { opacity: .6; cursor: default; }
+  .btn { border: 1px solid var(--line); background: #fff; padding: 9px 14px; border-radius: 8px; font-size: 14px; }
+  .btn:hover { background: #f6eee8; }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+  .btn.primary:hover { background: #a93226; }
+
+  .table-wrap { background: var(--card); border: 1px solid var(--line); border-radius: 10px; overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--line); }
+  th { background: #faf1ea; font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .03em; }
+  tr:last-child td { border-bottom: none; }
+  td.num, th.num { text-align: right; }
+  .paid { color: var(--ok); font-weight: 700; }
+  .unpaid { color: var(--muted); font-style: italic; }
+  .badge { font-size: 12px; background: var(--accent-soft); color: var(--accent); padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
+  .row-actions { white-space: nowrap; text-align: right; }
+  .row-actions button { border: none; background: none; padding: 4px 8px; border-radius: 6px; font-size: 13px; }
+  .row-actions button:hover { background: #f1e6df; }
+  .row-actions .del { color: var(--accent); }
+  .empty { padding: 30px; text-align: center; color: var(--muted); }
+
+  dialog { border: none; border-radius: 14px; padding: 0; width: min(460px, 94vw); box-shadow: 0 10px 40px rgba(0,0,0,.25); }
+  dialog::backdrop { background: rgba(0,0,0,.4); }
+  form.modal { padding: 20px; display: grid; gap: 12px; }
+  form.modal h2 { margin: 0 0 4px; font-size: 18px; }
+  label { font-size: 13px; color: var(--muted); display: grid; gap: 4px; }
+  input[type=text], input[type=number], select.f { padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; font-size: 16px; width: 100%; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { border: 1px solid var(--line); background: #fff; padding: 7px 12px; border-radius: 999px; font-size: 14px; }
+  .chip.sel { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 4px; flex-wrap: wrap; }
+  .hint { font-size: 12px; color: var(--muted); }
+
+  @media (max-width: 600px) {
+    header { padding: 14px 12px 4px; }
+    main { padding: 10px 12px 60px; }
+    th, td { padding: 9px 7px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>💌 Quản lý tiền mừng cưới</h1>
+  <div class="sub">Đơn vị tiền: nghìn đồng (k). Dữ liệu lưu trong Google Sheet.</div>
+</header>
+
+<main>
+  <div id="banner"></div>
+  <div id="loading">Đang đồng bộ với Google Sheet...</div>
+
+  <div class="stats" id="stats"></div>
+  <div class="tabs" id="tabs"></div>
+
+  <div class="toolbar">
+    <input type="search" id="search" placeholder="Tìm tên hoặc ghi chú...">
+    <select id="filter">
+      <option value="all">Tất cả</option>
+      <option value="paid">Đã mừng</option>
+      <option value="unpaid">Chưa mừng</option>
+    </select>
+    <button class="btn primary" id="btnAdd">+ Thêm người</button>
+    <button class="btn" id="btnReload">↻ Tải lại</button>
+    <button class="btn" id="btnLogout" title="Xóa mật khẩu đã lưu trên máy này">Đăng xuất</button>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th style="width:40px">#</th>
+          <th>Tên</th>
+          <th id="thGroup">Nhóm</th>
+          <th class="num">Tiền mừng</th>
+          <th>Ghi chú</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </div>
+</main>
+
+<dialog id="dlg">
+  <form class="modal" id="form" method="dialog">
+    <h2 id="dlgTitle">Thêm người</h2>
+    <label>Tên
+      <input type="text" id="fName" placeholder="VD: Lan Anh" required>
+    </label>
+    <label>Nhóm
+      <select class="f" id="fGroup"></select>
+    </label>
+    <label>Tiền mừng (gợi ý nhanh)
+      <div class="chips" id="chips"></div>
+    </label>
+    <label>Số tiền thực tế (k)
+      <input type="number" id="fAmount" min="0" step="10" inputmode="numeric" placeholder="Để trống = chưa mừng">
+      <span class="hint" id="amountHint"></span>
+    </label>
+    <label>Ghi chú
+      <input type="text" id="fNote" placeholder="VD: mừng thêm cho bé, đi 2 người...">
+    </label>
+    <div class="modal-actions">
+      <button type="button" class="btn" id="btnCancel">Hủy</button>
+      <button type="submit" class="btn primary" id="btnSave">Lưu</button>
+    </div>
+  </form>
+</dialog>
+
+<script>
+/* ====== CẤU HÌNH: dán link Web app (đuôi /exec) vào đây ====== */
+const API_URL = 'https://script.google.com/macros/s/AKfycbzvVPdKY_-lePEZqq7Sbg2628EgaX-4qafV8Ym2mJ6XhzNyoMRvGuIBW4XIgU2HfkfWcA/exec';
+/* ============================================================== */
+
+const LS_KEY = 'tm_passcode';
+const LS_CACHE = 'tm_cache_v1';
+const CHIPS = [100, 200, 300, 400, 500, 1000];
+const GROUPS = ["Bạn cấp 1","Bạn cấp 2","Bạn cấp 3","Bạn đại học","Chơi cùng","Đồng nghiệp","Anh em","Làng xóm"];
+
+let guests = [];
+let activeTab = 'all';
+let editingId = null;
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtK = n => n.toLocaleString('vi-VN') + 'k';
+const fmtTotal = n => fmtK(n) + ' (' + (n / 1000).toLocaleString('vi-VN', { maximumFractionDigits: 2 }) + ' triệu)';
+const errMsg = e => (e && e.message) ? e.message : String(e);
+
+/* ---------- Gọi API (Apps Script) ---------- */
+function askKey() {
+  const k = prompt('Nhập mật khẩu để truy cập:');
+  if (k && k.trim()) { localStorage.setItem(LS_KEY, k.trim()); return k.trim(); }
+  return null;
+}
+
+async function call(action, payload = {}) {
+  if (!API_URL || API_URL.includes('DÁN_LINK')) throw new Error('Chưa dán link Web app vào API_URL trong index.html');
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const key = localStorage.getItem(LS_KEY) || askKey();
+    if (!key) throw new Error('Chưa nhập mật khẩu');
+    let out;
+    try {
+      // Không đặt header Content-Type để tránh lỗi CORS preflight với Apps Script
+      const res = await fetch(API_URL, { method: 'POST', body: JSON.stringify({ key, action, ...payload }) });
+      out = await res.json();
+    } catch (e) {
+      throw new Error('Không kết nối được tới Google Sheet. Kiểm tra link Web app và quyền "Anyone".');
+    }
+    if (out.ok) return out.data;
+    if (out.error === 'AUTH') { localStorage.removeItem(LS_KEY); alert('Mật khẩu chưa đúng, thử lại nhé.'); continue; }
+    throw new Error(out.error || 'Lỗi không xác định');
+  }
+  throw new Error('Sai mật khẩu');
+}
+
+function showError(msg) {
+  const b = $('banner');
+  b.textContent = msg || '';
+  b.style.display = msg ? 'block' : 'none';
+}
+
+function saveCache() { try { localStorage.setItem(LS_CACHE, JSON.stringify(guests)); } catch (e) {} }
+
+async function reload() {
+  $('loading').style.display = 'block';
+  showError('');
+  try {
+    guests = await call('getAll');
+    saveCache();
+  } catch (e) {
+    showError(errMsg(e));
+  }
+  $('loading').style.display = 'none';
+  render();
+}
+
+/* ---------- Hiển thị ---------- */
+function groupsInUse() {
+  const extra = [...new Set(guests.map(g => g.group))].filter(g => g && !GROUPS.includes(g));
+  return [...GROUPS, ...extra];
+}
+
+function renderStats() {
+  const list = activeTab === 'all' ? guests : guests.filter(g => g.group === activeTab);
+  const paid = list.filter(g => g.amount != null);
+  const total = paid.reduce((s, g) => s + g.amount, 0);
+  const avg = paid.length ? Math.round(total / paid.length) : 0;
+  $('stats').innerHTML = `
+    <div class="stat"><div class="lbl">Tổng tiền mừng${activeTab === 'all' ? '' : ' (' + esc(activeTab) + ')'}</div><div class="val">${fmtTotal(total)}</div></div>
+    <div class="stat"><div class="lbl">Đã mừng / Tổng số</div><div class="val">${paid.length} / ${list.length}</div></div>
+    <div class="stat"><div class="lbl">Chưa mừng</div><div class="val">${list.length - paid.length}</div></div>
+    <div class="stat"><div class="lbl">Trung bình / người</div><div class="val">${fmtK(avg)}</div></div>`;
+}
+
+function renderTabs() {
+  const mk = (key, label, list) => {
+    const paid = list.filter(g => g.amount != null).length;
+    return `<button class="tab ${activeTab === key ? 'active' : ''}" data-tab="${esc(key)}">${esc(label)}<small>${paid}/${list.length}</small></button>`;
+  };
+  $('tabs').innerHTML = mk('all', 'Tất cả', guests) +
+    groupsInUse().map(g => mk(g, g, guests.filter(x => x.group === g))).join('');
+}
+
+function renderTable() {
+  const q = $('search').value.trim().toLowerCase();
+  const f = $('filter').value;
+  let list = activeTab === 'all' ? guests : guests.filter(g => g.group === activeTab);
+  if (q) list = list.filter(g => (g.name + ' ' + g.note).toLowerCase().includes(q));
+  if (f === 'paid') list = list.filter(g => g.amount != null);
+  if (f === 'unpaid') list = list.filter(g => g.amount == null);
+
+  const showGroup = activeTab === 'all';
+  $('thGroup').style.display = showGroup ? '' : 'none';
+  if (!list.length) {
+    $('tbody').innerHTML = `<tr><td colspan="6" class="empty">Không có ai khớp.</td></tr>`;
+    return;
+  }
+  $('tbody').innerHTML = list.map((g, i) => `
+    <tr>
+      <td>${i + 1}</td>
+      <td><strong>${esc(g.name)}</strong></td>
+      <td style="display:${showGroup ? '' : 'none'}"><span class="badge">${esc(g.group)}</span></td>
+      <td class="num">${g.amount != null ? `<span class="paid">${fmtK(g.amount)}</span>` : `<span class="unpaid">Chưa mừng</span>`}</td>
+      <td>${esc(g.note)}</td>
+      <td class="row-actions">
+        <button data-act="edit" data-id="${esc(g.id)}">Sửa</button>
+        <button class="del" data-act="del" data-id="${esc(g.id)}">Xóa</button>
+      </td>
+    </tr>`).join('');
+}
+
+function render() { renderStats(); renderTabs(); renderTable(); }
+
+/* ---------- Thêm / sửa ---------- */
+function renderChips() {
+  const cur = $('fAmount').value === '' ? null : Number($('fAmount').value);
+  $('chips').innerHTML = CHIPS.map(v =>
+    `<button type="button" class="chip ${cur === v ? 'sel' : ''}" data-v="${v}">${fmtK(v)}</button>`).join('') +
+    `<button type="button" class="chip" data-v="">Chưa mừng</button>`;
+  $('amountHint').textContent = cur != null ? '= ' + (cur * 1000).toLocaleString('vi-VN') + ' đồng' : '';
+}
+
+function openDialog(id) {
+  editingId = id || null;
+  const g = id ? guests.find(x => x.id === id) : null;
+  $('dlgTitle').textContent = g ? 'Sửa thông tin' : 'Thêm người';
+  $('fGroup').innerHTML = groupsInUse().map(x => `<option>${esc(x)}</option>`).join('');
+  $('fName').value = g ? g.name : '';
+  $('fGroup').value = g ? g.group : (activeTab === 'all' ? GROUPS[0] : activeTab);
+  $('fAmount').value = g && g.amount != null ? g.amount : '';
+  $('fNote').value = g ? g.note : '';
+  renderChips();
+  $('dlg').showModal();
+  $('fName').focus();
+}
+
+$('chips').addEventListener('click', e => {
+  const b = e.target.closest('.chip'); if (!b) return;
+  $('fAmount').value = b.dataset.v;
+  renderChips();
+});
+$('fAmount').addEventListener('input', renderChips);
+$('btnCancel').addEventListener('click', () => $('dlg').close());
+
+$('form').addEventListener('submit', async e => {
+  e.preventDefault();
+  const name = $('fName').value.trim();
+  if (!name) return;
+  const amount = $('fAmount').value === '' ? null : Math.max(0, Number($('fAmount').value));
+  const guest = { id: editingId, name, group: $('fGroup').value, amount, note: $('fNote').value.trim() };
+
+  const btn = $('btnSave');
+  btn.disabled = true; btn.textContent = 'Đang lưu...';
+  try {
+    const saved = await call('save', { guest });
+    const i = guests.findIndex(x => x.id === saved.id);
+    if (i >= 0) guests[i] = saved; else guests.push(saved);
+    saveCache();
+    showError('');
+    render();
+    $('dlg').close();
+  } catch (err) {
+    showError('Lưu thất bại: ' + errMsg(err));
+  }
+  btn.disabled = false; btn.textContent = 'Lưu';
+});
+
+/* ---------- Sự kiện chung ---------- */
+$('btnAdd').addEventListener('click', () => openDialog());
+$('btnReload').addEventListener('click', reload);
+$('btnLogout').addEventListener('click', () => {
+  localStorage.removeItem(LS_KEY);
+  localStorage.removeItem(LS_CACHE);
+  guests = []; render();
+  reload();
+});
+$('tabs').addEventListener('click', e => {
+  const b = e.target.closest('.tab'); if (!b) return;
+  activeTab = b.dataset.tab; render();
+});
+$('tbody').addEventListener('click', async e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const id = b.dataset.id;
+  if (b.dataset.act === 'edit') openDialog(id);
+  if (b.dataset.act === 'del') {
+    const g = guests.find(x => x.id === id);
+    if (!g || !confirm(`Xóa "${g.name}" khỏi danh sách?`)) return;
+    b.disabled = true; b.textContent = '...';
+    try {
+      await call('delete', { id });
+      guests = guests.filter(x => x.id !== id);
+      saveCache();
+      showError('');
+    } catch (err) {
+      showError('Xóa thất bại: ' + errMsg(err));
+    }
+    render();
+  }
+});
+$('search').addEventListener('input', renderTable);
+$('filter').addEventListener('change', renderTable);
+
+/* ---------- Khởi động: hiện dữ liệu cũ ngay, rồi đồng bộ ---------- */
+try {
+  const cached = JSON.parse(localStorage.getItem(LS_CACHE) || 'null');
+  if (Array.isArray(cached)) guests = cached;
+} catch (e) {}
+render();
+reload();
+</script>
+</body>
+</html>
