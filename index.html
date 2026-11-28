@@ -71,6 +71,9 @@
   .chip.sel { background: var(--accent); border-color: var(--accent); color: #fff; }
   .modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 4px; flex-wrap: wrap; }
   .hint { font-size: 12px; color: var(--muted); }
+  .field { display: grid; gap: 4px; }
+  .lbl-text { font-size: 13px; color: var(--muted); }
+  .chip { min-height: 40px; touch-action: manipulation; -webkit-tap-highlight-color: transparent; user-select: none; }
 
   @media (max-width: 600px) {
     header { padding: 14px 12px 4px; }
@@ -130,9 +133,10 @@
     <label>Nhóm
       <select class="f" id="fGroup"></select>
     </label>
-    <label>Tiền mừng (gợi ý nhanh)
+    <div class="field">
+      <span class="lbl-text">Tiền mừng (gợi ý nhanh)</span>
       <div class="chips" id="chips"></div>
-    </label>
+    </div>
     <label>Số tiền thực tế (k)
       <input type="number" id="fAmount" min="0" step="10" inputmode="numeric" placeholder="Để trống = chưa mừng">
       <span class="hint" id="amountHint"></span>
@@ -292,9 +296,11 @@ function openDialog(id) {
   $('fNote').value = g ? g.note : '';
   renderChips();
   $('dlg').showModal();
-  $('fName').focus();
+    // Chỉ tự đặt con trỏ vào ô Tên trên máy tính, tránh bàn phím điện thoại tự bật
+  if (!g && window.matchMedia('(hover: hover)').matches) $('fName').focus();
 }
 
+$('chips').addEventListener('mousedown', e => e.preventDefault()); // giữ nguyên trạng thái bàn phím khi chạm gợi ý
 $('chips').addEventListener('click', e => {
   const b = e.target.closest('.chip'); if (!b) return;
   $('fAmount').value = b.dataset.v;
