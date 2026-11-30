@@ -21,10 +21,12 @@
             padding: 10px 14px; border-radius: 8px; margin: 10px 0; font-size: 14px; }
   #loading { display: none; color: var(--muted); font-size: 14px; margin: 8px 0; }
 
-  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin: 12px 0; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; margin: 12px 0; }
   .stat { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; }
+  .stat.warn { background: #fff5f3; border-color: #f1b7b0; }
   .stat .lbl { font-size: 12px; color: var(--muted); }
   .stat .val { font-size: 18px; font-weight: 700; margin-top: 2px; }
+  .stat .sub2 { font-size: 12px; color: var(--muted); margin-top: 2px; }
 
   .tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; }
   .tab { white-space: nowrap; border: 1px solid var(--line); background: var(--card); color: var(--ink);
@@ -46,14 +48,20 @@
   .btn.primary:hover { background: #a93226; }
 
   .table-wrap { background: var(--card); border: 1px solid var(--line); border-radius: 10px; overflow-x: auto; }
-  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  table { width: 100%; min-width: 780px; border-collapse: collapse; font-size: 14px; }
   th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--line); }
   th { background: #faf1ea; font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .03em; }
   tr:last-child td { border-bottom: none; }
   td.num, th.num { text-align: right; }
+  td.ctr, th.ctr { text-align: center; }
+  td input[type=checkbox] { width: 20px; height: 20px; cursor: pointer; accent-color: var(--accent); }
   .paid { color: var(--ok); font-weight: 700; }
   .unpaid { color: var(--muted); font-style: italic; }
   .badge { font-size: 12px; background: var(--accent-soft); color: var(--accent); padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
+  .tag { font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 999px; white-space: nowrap; }
+  .tag.owe { background: #fdecea; color: #b71c1c; }
+  .tag.ok { background: #e8f5e9; color: #2e7d32; }
+  .tag.short { background: #fff3e0; color: #e65100; }
   .row-actions { white-space: nowrap; text-align: right; }
   .row-actions button { border: none; background: none; padding: 4px 8px; border-radius: 6px; font-size: 13px; }
   .row-actions button:hover { background: #f1e6df; }
@@ -62,18 +70,21 @@
 
   dialog { border: none; border-radius: 14px; padding: 0; width: min(460px, 94vw); box-shadow: 0 10px 40px rgba(0,0,0,.25); }
   dialog::backdrop { background: rgba(0,0,0,.4); }
-  form.modal { padding: 20px; display: grid; gap: 12px; }
+  form.modal { padding: 20px; display: grid; gap: 12px; max-height: 92vh; overflow-y: auto; }
   form.modal h2 { margin: 0 0 4px; font-size: 18px; }
   label { font-size: 13px; color: var(--muted); display: grid; gap: 4px; }
+  .field { display: grid; gap: 4px; }
+  .lbl-text { font-size: 13px; color: var(--muted); }
+  .check-row { display: flex; align-items: center; gap: 10px; font-size: 15px; color: var(--ink); padding: 4px 0; }
+  .check-row input { width: 20px; height: 20px; accent-color: var(--accent); }
+  .gave-box { display: none; gap: 8px; background: #faf1ea; border: 1px solid var(--line); border-radius: 10px; padding: 12px; }
   input[type=text], input[type=number], select.f { padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; font-size: 16px; width: 100%; }
   .chips { display: flex; flex-wrap: wrap; gap: 6px; }
-  .chip { border: 1px solid var(--line); background: #fff; padding: 7px 12px; border-radius: 999px; font-size: 14px; }
+  .chip { border: 1px solid var(--line); background: #fff; padding: 7px 12px; border-radius: 999px; font-size: 14px;
+          min-height: 40px; touch-action: manipulation; -webkit-tap-highlight-color: transparent; user-select: none; }
   .chip.sel { background: var(--accent); border-color: var(--accent); color: #fff; }
   .modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 4px; flex-wrap: wrap; }
   .hint { font-size: 12px; color: var(--muted); }
-  .field { display: grid; gap: 4px; }
-  .lbl-text { font-size: 13px; color: var(--muted); }
-  .chip { min-height: 40px; touch-action: manipulation; -webkit-tap-highlight-color: transparent; user-select: none; }
 
   @media (max-width: 600px) {
     header { padding: 14px 12px 4px; }
@@ -99,8 +110,12 @@
     <input type="search" id="search" placeholder="Tìm tên hoặc ghi chú...">
     <select id="filter">
       <option value="all">Tất cả</option>
-      <option value="paid">Đã mừng</option>
-      <option value="unpaid">Chưa mừng</option>
+      <option value="paid">Đã mừng mình</option>
+      <option value="unpaid">Chưa mừng mình</option>
+      <option value="married">Đã cưới</option>
+      <option value="single">Chưa cưới</option>
+      <option value="owe">Mình còn nợ</option>
+      <option value="short">Họ còn thiếu mình</option>
     </select>
     <button class="btn primary" id="btnAdd">+ Thêm người</button>
     <button class="btn" id="btnReload">↻ Tải lại</button>
@@ -114,7 +129,10 @@
           <th style="width:40px">#</th>
           <th>Tên</th>
           <th id="thGroup">Nhóm</th>
-          <th class="num">Tiền mừng</th>
+          <th class="ctr">Đã cưới</th>
+          <th class="num">Họ mừng mình</th>
+          <th class="num">Mình mừng họ</th>
+          <th>Công nợ</th>
           <th>Ghi chú</th>
           <th></th>
         </tr>
@@ -133,14 +151,28 @@
     <label>Nhóm
       <select class="f" id="fGroup"></select>
     </label>
+
     <div class="field">
-      <span class="lbl-text">Tiền mừng (gợi ý nhanh)</span>
+      <span class="lbl-text">Họ mừng mình (gợi ý nhanh)</span>
       <div class="chips" id="chips"></div>
     </div>
     <label>Số tiền thực tế (k)
       <input type="number" id="fAmount" min="0" step="10" inputmode="numeric" placeholder="Để trống = chưa mừng">
       <span class="hint" id="amountHint"></span>
     </label>
+
+    <label class="check-row"><input type="checkbox" id="fMarried"> Người này đã cưới rồi</label>
+    <div class="gave-box" id="gaveBox">
+      <div class="field">
+        <span class="lbl-text">Mình đã mừng họ trước đó (gợi ý nhanh)</span>
+        <div class="chips" id="chips2"></div>
+      </div>
+      <label>Số tiền thực tế (k)
+        <input type="number" id="fGave" min="0" step="10" inputmode="numeric" placeholder="Để trống = chưa mừng họ">
+        <span class="hint" id="gaveHint"></span>
+      </label>
+    </div>
+
     <label>Ghi chú
       <input type="text" id="fNote" placeholder="VD: mừng thêm cho bé, đi 2 người...">
     </label>
@@ -153,11 +185,11 @@
 
 <script>
 /* ====== CẤU HÌNH: dán link Web app (đuôi /exec) vào đây ====== */
-const API_URL = 'https://script.google.com/macros/s/AKfycbzvVPdKY_-lePEZqq7Sbg2628EgaX-4qafV8Ym2mJ6XhzNyoMRvGuIBW4XIgU2HfkfWcA/exec';
+const API_URL = 'https://script.google.com/macros/s/AKfycbz5eYYhJFvQJHFHNcVTmkXak2-PxjpMVASynHEeDX3r3gDJU14DWIDnRr6zTOj5nbLnBA/exec';
 /* ============================================================== */
 
 const LS_KEY = 'tm_passcode';
-const LS_CACHE = 'tm_cache_v1';
+const LS_CACHE = 'tm_cache_v2';
 const CHIPS = [100, 200, 300, 400, 500, 1000];
 const GROUPS = ["Bạn cấp 1","Bạn cấp 2","Bạn cấp 3","Bạn đại học","Chơi cùng","Đồng nghiệp","Anh em","Làng xóm"];
 
@@ -219,22 +251,70 @@ async function reload() {
   render();
 }
 
+/* ---------- Tính công nợ ---------- */
+// y = họ mừng mình, x = mình đã mừng họ (chỉ tính khi đã cưới)
+function debtInfo(g) {
+  const y = g.amount || 0;
+  const x = g.gaveThem || 0;
+  if (!g.married) return y > 0 ? { type: 'owe', amt: y } : { type: 'none', amt: 0 };
+  if (y === 0 && x === 0) return { type: 'none', amt: 0 };
+  if (y >= x) return { type: 'ok', amt: y - x };
+  return { type: 'short', amt: x - y };
+}
+
+function calcStats(list) {
+  const s = { received: 0, receivedN: 0, owe: 0, oweN: 0, fromMarried: 0, marriedN: 0,
+              gave: 0, okN: 0, okExtra: 0, short: 0, shortN: 0 };
+  list.forEach(g => {
+    if (g.amount != null) { s.received += g.amount; s.receivedN++; }
+    if (g.married) {
+      s.marriedN++;
+      s.fromMarried += g.amount || 0;
+      s.gave += g.gaveThem || 0;
+    }
+    const d = debtInfo(g);
+    if (d.type === 'owe')   { s.owe += d.amt; s.oweN++; }
+    if (d.type === 'ok')    { s.okN++; s.okExtra += d.amt; }
+    if (d.type === 'short') { s.short += d.amt; s.shortN++; }
+  });
+  return s;
+}
+
+function debtBadge(g) {
+  const d = debtInfo(g);
+  if (d.type === 'owe')   return `<span class="tag owe">Nợ ${fmtK(d.amt)}</span>`;
+  if (d.type === 'ok')    return `<span class="tag ok">Đã đủ${d.amt > 0 ? ' · dư ' + fmtK(d.amt) : ''}</span>`;
+  if (d.type === 'short') return `<span class="tag short">Họ thiếu ${fmtK(d.amt)}</span>`;
+  return `<span class="unpaid">—</span>`;
+}
+
 /* ---------- Hiển thị ---------- */
 function groupsInUse() {
   const extra = [...new Set(guests.map(g => g.group))].filter(g => g && !GROUPS.includes(g));
   return [...GROUPS, ...extra];
 }
 
+function currentList() {
+  return activeTab === 'all' ? guests : guests.filter(g => g.group === activeTab);
+}
+
 function renderStats() {
-  const list = activeTab === 'all' ? guests : guests.filter(g => g.group === activeTab);
-  const paid = list.filter(g => g.amount != null);
-  const total = paid.reduce((s, g) => s + g.amount, 0);
-  const avg = paid.length ? Math.round(total / paid.length) : 0;
+  const list = currentList();
+  const s = calcStats(list);
+  const scope = activeTab === 'all' ? '' : ' · ' + esc(activeTab);
   $('stats').innerHTML = `
-    <div class="stat"><div class="lbl">Tổng tiền mừng${activeTab === 'all' ? '' : ' (' + esc(activeTab) + ')'}</div><div class="val">${fmtTotal(total)}</div></div>
-    <div class="stat"><div class="lbl">Đã mừng / Tổng số</div><div class="val">${paid.length} / ${list.length}</div></div>
-    <div class="stat"><div class="lbl">Chưa mừng</div><div class="val">${list.length - paid.length}</div></div>
-    <div class="stat"><div class="lbl">Trung bình / người</div><div class="val">${fmtK(avg)}</div></div>`;
+    <div class="stat"><div class="lbl">Tổng tiền nhận${scope}</div><div class="val">${fmtTotal(s.received)}</div>
+      <div class="sub2">${s.receivedN}/${list.length} người đã mừng</div></div>
+    <div class="stat warn"><div class="lbl">Mình còn nợ (người chưa cưới)</div><div class="val">${fmtTotal(s.owe)}</div>
+      <div class="sub2">${s.oweN} người · mừng lại khi họ cưới</div></div>
+    <div class="stat"><div class="lbl">Nhận từ người đã cưới</div><div class="val">${fmtK(s.fromMarried)}</div>
+      <div class="sub2">${s.marriedN} người đã cưới</div></div>
+    <div class="stat"><div class="lbl">Mình đã mừng họ trước đó</div><div class="val">${fmtK(s.gave)}</div>
+      <div class="sub2">tại đám cưới của họ</div></div>
+    <div class="stat"><div class="lbl">Đã trả đủ</div><div class="val">${s.okN} người</div>
+      <div class="sub2">họ mừng ≥ mình đã mừng${s.okExtra ? ' · dư ' + fmtK(s.okExtra) : ''}</div></div>
+    <div class="stat"><div class="lbl">Họ còn thiếu mình</div><div class="val">${fmtK(s.short)}</div>
+      <div class="sub2">${s.shortN} người</div></div>`;
 }
 
 function renderTabs() {
@@ -249,23 +329,31 @@ function renderTabs() {
 function renderTable() {
   const q = $('search').value.trim().toLowerCase();
   const f = $('filter').value;
-  let list = activeTab === 'all' ? guests : guests.filter(g => g.group === activeTab);
-  if (q) list = list.filter(g => (g.name + ' ' + g.note).toLowerCase().includes(q));
-  if (f === 'paid') list = list.filter(g => g.amount != null);
-  if (f === 'unpaid') list = list.filter(g => g.amount == null);
+  let list = currentList();
+  if (q) list = list.filter(g => (g.name + ' ' + (g.note || '')).toLowerCase().includes(q));
+  if (f === 'paid')    list = list.filter(g => g.amount != null);
+  if (f === 'unpaid')  list = list.filter(g => g.amount == null);
+  if (f === 'married') list = list.filter(g => g.married);
+  if (f === 'single')  list = list.filter(g => !g.married);
+  if (f === 'owe')     list = list.filter(g => debtInfo(g).type === 'owe');
+  if (f === 'short')   list = list.filter(g => debtInfo(g).type === 'short');
 
   const showGroup = activeTab === 'all';
   $('thGroup').style.display = showGroup ? '' : 'none';
   if (!list.length) {
-    $('tbody').innerHTML = `<tr><td colspan="6" class="empty">Không có ai khớp.</td></tr>`;
+    $('tbody').innerHTML = `<tr><td colspan="9" class="empty">Không có ai khớp.</td></tr>`;
     return;
   }
+  const dash = `<span class="unpaid">—</span>`;
   $('tbody').innerHTML = list.map((g, i) => `
     <tr>
       <td>${i + 1}</td>
       <td><strong>${esc(g.name)}</strong></td>
       <td style="display:${showGroup ? '' : 'none'}"><span class="badge">${esc(g.group)}</span></td>
+      <td class="ctr"><input type="checkbox" class="chk-married" data-id="${esc(g.id)}" ${g.married ? 'checked' : ''}></td>
       <td class="num">${g.amount != null ? `<span class="paid">${fmtK(g.amount)}</span>` : `<span class="unpaid">Chưa mừng</span>`}</td>
+      <td class="num">${g.married && g.gaveThem != null ? fmtK(g.gaveThem) : dash}</td>
+      <td>${debtBadge(g)}</td>
       <td>${esc(g.note)}</td>
       <td class="row-actions">
         <button data-act="edit" data-id="${esc(g.id)}">Sửa</button>
@@ -276,14 +364,33 @@ function renderTable() {
 
 function render() { renderStats(); renderTabs(); renderTable(); }
 
-/* ---------- Thêm / sửa ---------- */
-function renderChips() {
-  const cur = $('fAmount').value === '' ? null : Number($('fAmount').value);
-  $('chips').innerHTML = CHIPS.map(v =>
+/* ---------- Gợi ý tiền nhanh (dùng cho 2 ô nhập) ---------- */
+function renderChips(boxId, inputId, hintId, emptyLabel) {
+  const raw = $(inputId).value;
+  const cur = raw === '' ? null : Number(raw);
+  $(boxId).innerHTML = CHIPS.map(v =>
     `<button type="button" class="chip ${cur === v ? 'sel' : ''}" data-v="${v}">${fmtK(v)}</button>`).join('') +
-    `<button type="button" class="chip" data-v="">Chưa mừng</button>`;
-  $('amountHint').textContent = cur != null ? '= ' + (cur * 1000).toLocaleString('vi-VN') + ' đồng' : '';
+    `<button type="button" class="chip" data-v="">${emptyLabel}</button>`;
+  $(hintId).textContent = cur != null ? '= ' + (cur * 1000).toLocaleString('vi-VN') + ' đồng' : '';
 }
+
+function bindChips(boxId, inputId, hintId, emptyLabel) {
+  $(boxId).addEventListener('mousedown', e => e.preventDefault()); // giữ nguyên bàn phím khi chạm gợi ý
+  $(boxId).addEventListener('click', e => {
+    const b = e.target.closest('.chip'); if (!b) return;
+    $(inputId).value = b.dataset.v;
+    renderChips(boxId, inputId, hintId, emptyLabel);
+  });
+  $(inputId).addEventListener('input', () => renderChips(boxId, inputId, hintId, emptyLabel));
+}
+bindChips('chips', 'fAmount', 'amountHint', 'Chưa mừng');
+bindChips('chips2', 'fGave', 'gaveHint', 'Chưa mừng họ');
+
+/* ---------- Thêm / sửa ---------- */
+function toggleGaveBox() {
+  $('gaveBox').style.display = $('fMarried').checked ? 'grid' : 'none';
+}
+$('fMarried').addEventListener('change', toggleGaveBox);
 
 function openDialog(id) {
   editingId = id || null;
@@ -293,28 +400,31 @@ function openDialog(id) {
   $('fName').value = g ? g.name : '';
   $('fGroup').value = g ? g.group : (activeTab === 'all' ? GROUPS[0] : activeTab);
   $('fAmount').value = g && g.amount != null ? g.amount : '';
-  $('fNote').value = g ? g.note : '';
-  renderChips();
+  $('fMarried').checked = !!(g && g.married);
+  $('fGave').value = g && g.gaveThem != null ? g.gaveThem : '';
+  $('fNote').value = g ? (g.note || '') : '';
+  toggleGaveBox();
+  renderChips('chips', 'fAmount', 'amountHint', 'Chưa mừng');
+  renderChips('chips2', 'fGave', 'gaveHint', 'Chưa mừng họ');
   $('dlg').showModal();
-    // Chỉ tự đặt con trỏ vào ô Tên trên máy tính, tránh bàn phím điện thoại tự bật
+  // Chỉ tự đặt con trỏ vào ô Tên trên máy tính, tránh bàn phím điện thoại tự bật
   if (!g && window.matchMedia('(hover: hover)').matches) $('fName').focus();
 }
 
-$('chips').addEventListener('mousedown', e => e.preventDefault()); // giữ nguyên trạng thái bàn phím khi chạm gợi ý
-$('chips').addEventListener('click', e => {
-  const b = e.target.closest('.chip'); if (!b) return;
-  $('fAmount').value = b.dataset.v;
-  renderChips();
-});
-$('fAmount').addEventListener('input', renderChips);
 $('btnCancel').addEventListener('click', () => $('dlg').close());
 
 $('form').addEventListener('submit', async e => {
   e.preventDefault();
   const name = $('fName').value.trim();
   if (!name) return;
-  const amount = $('fAmount').value === '' ? null : Math.max(0, Number($('fAmount').value));
-  const guest = { id: editingId, name, group: $('fGroup').value, amount, note: $('fNote').value.trim() };
+  const num = id => $(id).value === '' ? null : Math.max(0, Number($(id).value));
+  const guest = {
+    id: editingId, name, group: $('fGroup').value,
+    amount: num('fAmount'),
+    married: $('fMarried').checked,
+    gaveThem: num('fGave'),
+    note: $('fNote').value.trim()
+  };
 
   const btn = $('btnSave');
   btn.disabled = true; btn.textContent = 'Đang lưu...';
@@ -345,6 +455,23 @@ $('tabs').addEventListener('click', e => {
   const b = e.target.closest('.tab'); if (!b) return;
   activeTab = b.dataset.tab; render();
 });
+
+// Tích nhanh "Đã cưới" ngay trong bảng
+$('tbody').addEventListener('change', async e => {
+  const cb = e.target.closest('.chk-married'); if (!cb) return;
+  const g = guests.find(x => x.id === cb.dataset.id); if (!g) return;
+  cb.disabled = true;
+  try {
+    const saved = await call('save', { guest: { ...g, married: cb.checked } });
+    Object.assign(g, saved);
+    saveCache();
+    showError('');
+  } catch (err) {
+    showError('Lưu thất bại: ' + errMsg(err));
+  }
+  render();
+});
+
 $('tbody').addEventListener('click', async e => {
   const b = e.target.closest('button'); if (!b) return;
   const id = b.dataset.id;
